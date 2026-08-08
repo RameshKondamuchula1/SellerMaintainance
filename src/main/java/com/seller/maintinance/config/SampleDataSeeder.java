@@ -22,7 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SampleDataSeeder {
 
-    private static final LocalDate ORDER_START_DATE = LocalDate.of(2025, 1, 1);
+    private static final int ORDER_SPAN_DAYS = 400;
     private static final int STATUS_CYCLES_PER_PRODUCT_PLATFORM = 3;
 
     private static final List<StatusPair> VALID_STATUS_PAIRS = List.of(
@@ -181,8 +181,9 @@ public class SampleDataSeeder {
     }
 
     private LocalDate resolveOrderDate(int combinationIndex, int cycle, int pairIndex) {
-        int dayOffset = (combinationIndex % 400) + (cycle * 45) + (pairIndex * 3);
-        return ORDER_START_DATE.plusDays(dayOffset);
+        int dayOffset = (combinationIndex % ORDER_SPAN_DAYS) + (cycle * 45) + (pairIndex * 3);
+        // Anchor sample orders to the recent past so "last 7 days" queries always return data.
+        return LocalDate.now().minusDays(dayOffset % ORDER_SPAN_DAYS);
     }
 
     private BigDecimal resolveAmount(ProductCategory category, int index, int cycle) {
