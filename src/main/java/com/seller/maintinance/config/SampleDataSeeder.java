@@ -156,7 +156,7 @@ public class SampleDataSeeder {
                                 .platformName(platform)
                                 .amount(resolveAmount(seed.category(), combinationIndex, cycle))
                                 .deliveryStatus(statusPair.deliveryStatus())
-                                .paymentStatus(statusPair.paymentStatus())
+                                .paymentStatus(resolvePaymentStatus(platform, statusPair.paymentStatus()))
                                 .orderDate(resolveOrderDate(combinationIndex, cycle, pairIndex))
                                 .returnReason(resolveReturnReason(statusPair.deliveryStatus(), combinationIndex))
                                 .createdAt(timestamp)
@@ -168,6 +168,17 @@ public class SampleDataSeeder {
         }
 
         return orders;
+    }
+
+    /**
+     * PENDING_AT_PLATFORM only applies to marketplace platforms that hold seller payouts.
+     * Own-website orders are paid directly to the seller, so that status is never used.
+     */
+    private PaymentStatus resolvePaymentStatus(PlatformName platform, PaymentStatus paymentStatus) {
+        if (platform == PlatformName.OWN_WEBSITE && paymentStatus == PaymentStatus.PENDING_AT_PLATFORM) {
+            return PaymentStatus.RECEIVED;
+        }
+        return paymentStatus;
     }
 
     private String buildPlatformProductId(
