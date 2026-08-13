@@ -30,4 +30,7 @@ public class PlatformOrderResponse {
     private PaymentStatus paymentStatus;
     private LocalDate orderDate;
     private String remarks;
+
+    @JsonProperty("isDefect")
+    private boolean isDefect;
 }

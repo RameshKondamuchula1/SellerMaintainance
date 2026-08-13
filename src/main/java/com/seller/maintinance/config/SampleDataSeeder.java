@@ -13,8 +13,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,19 +36,30 @@ public class SampleDataSeeder {
             new StatusPair(DeliveryStatus.RETURN_IN_TRANSIT, PaymentStatus.REFUND_COMPLETED),
             new StatusPair(DeliveryStatus.RETUEN_RECEIVED, PaymentStatus.REFUND_COMPLETED));
 
-    private static final List<String> RETURN_REASONS = List.of(
-            "Battery heating too much",
+    /** Defect remarks — seller should contact dealer for replacement. */
+    private static final List<String> DEFECT_REASONS = List.of(
+            "Item missing",
+            "Label tampered",
+            "Item not working as expected",
+            "Item damaged",
+            "Delivered damaged item",
             "Item damaged during shipping",
-            "Wrong color received",
             "Screen defect reported",
-            "Customer changed mind",
             "Accessories missing in box",
-            "Duplicate order placed",
-            "Product not as described",
+            "Battery heating too much",
             "Camera malfunction after delivery",
             "Speaker quality issue",
             "Packaging tampered on arrival",
+            "Product not as described",
             "Received refurbished instead of new");
+
+    /** Non-defect return remarks (changed mind, duplicate, wrong order, etc.). */
+    private static final List<String> NON_DEFECT_REASONS = List.of(
+            "Customer changed mind",
+            "Duplicate order placed",
+            "Placed wrong order",
+            "Wrong color received",
+            "Ordered by mistake");
 
     private static final List<ProductSeed> PRODUCT_CATALOG = List.of(
             // Apple mobiles
@@ -149,6 +162,7 @@ public class SampleDataSeeder {
 
                         StatusPair statusPair = VALID_STATUS_PAIRS.get(pairIndex);
                         sequence++;
+                        ReturnMeta returnMeta = resolveReturnMeta(statusPair.deliveryStatus(), combinationIndex);
 
                         orders.add(SellerOrderReport.builder()
                                 .product(product)
@@ -157,8 +171,9 @@ public class SampleDataSeeder {
                                 .amount(resolveAmount(seed.category(), combinationIndex, cycle))
                                 .deliveryStatus(statusPair.deliveryStatus())
                                 .paymentStatus(resolvePaymentStatus(platform, statusPair.paymentStatus()))
-                                .orderDate(resolveOrderDate(combinationIndex, cycle, pairIndex))
-                                .returnReason(resolveReturnReason(statusPair.deliveryStatus(), combinationIndex))
+                                .orderDate(resolveOrderDate(combinationIndex, cycle, pairIndex, returnMeta.isDefect()))
+                                .returnReason(returnMeta.reason())
+                                .isDefect(returnMeta.isDefect())
                                 .createdAt(timestamp)
                                 .updatedAt(timestamp)
                                 .build());
@@ -191,7 +206,13 @@ public class SampleDataSeeder {
                 + "C" + cycle + "P" + pairIndex + "_" + sequence;
     }
 
-    private LocalDate resolveOrderDate(int combinationIndex, int cycle, int pairIndex) {
+    private LocalDate resolveOrderDate(int combinationIndex, int cycle, int pairIndex, boolean isDefect) {
+        // Pin a slice of defect orders onto last Mon/Tue/Wed so weekday defect demos have data.
+        if (isDefect && combinationIndex % 11 == 0) {
+            LocalDate lastMonday = LocalDate.now()
+                    .with(TemporalAdjusters.previous(DayOfWeek.MONDAY));
+            return lastMonday.plusDays(combinationIndex % 3);
+        }
         int dayOffset = (combinationIndex % ORDER_SPAN_DAYS) + (cycle * 45) + (pairIndex * 3);
         // Anchor sample orders to the recent past so "last 7 days" queries always return data.
         return LocalDate.now().minusDays(dayOffset % ORDER_SPAN_DAYS);
@@ -205,12 +226,19 @@ public class SampleDataSeeder {
         return BigDecimal.valueOf(18999L + (index % 80) * 1750L + cyclePremium);
     }
 
-    private String resolveReturnReason(DeliveryStatus deliveryStatus, int index) {
+    private ReturnMeta resolveReturnMeta(DeliveryStatus deliveryStatus, int index) {
         if (deliveryStatus == DeliveryStatus.DELIVERED
                 || deliveryStatus == DeliveryStatus.IN_TRANSIT) {
-            return null;
+            return new ReturnMeta(null, false);
         }
-        return RETURN_REASONS.get(index % RETURN_REASONS.size());
+        // Most returns are defects; every 4th return is a non-defect reason.
+        if (index % 4 == 0) {
+            return new ReturnMeta(NON_DEFECT_REASONS.get(index % NON_DEFECT_REASONS.size()), false);
+        }
+        return new ReturnMeta(DEFECT_REASONS.get(index % DEFECT_REASONS.size()), true);
+    }
+
+    private record ReturnMeta(String reason, boolean isDefect) {
     }
 
     private record ProductSeed(

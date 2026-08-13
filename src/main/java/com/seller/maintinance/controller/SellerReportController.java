@@ -63,6 +63,8 @@ public class SellerReportController {
             @RequestParam(required = false) DeliveryStatus deliveryStatus,
             @Parameter(description = "Payment status filter (optional)")
             @RequestParam(required = false) PaymentStatus paymentStatus,
+            @Parameter(description = "Defect products only when true; non-defect when false (optional)")
+            @RequestParam(required = false) Boolean isDefect,
             @Parameter(description = "Page number (0-based)", example = "0")
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Page size (default 50)", example = "50")
@@ -75,6 +77,7 @@ public class SellerReportController {
                 .toDate(toDate)
                 .deliveryStatus(deliveryStatus)
                 .paymentStatus(paymentStatus)
+                .isDefect(isDefect)
                 .page(page)
                 .size(size)
                 .build();

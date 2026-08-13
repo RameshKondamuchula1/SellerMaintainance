@@ -44,6 +44,10 @@ public final class SellerOrderReportSpecification {
                 predicates.add(criteriaBuilder.equal(root.get("paymentStatus"), request.getPaymentStatus()));
             }
 
+            if (request.getIsDefect() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("isDefect"), request.getIsDefect()));
+            }
+
             query.distinct(true);
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };

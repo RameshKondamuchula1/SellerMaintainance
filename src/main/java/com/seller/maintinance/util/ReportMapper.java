@@ -26,6 +26,7 @@ public final class ReportMapper {
                 .paymentStatus(entity.getPaymentStatus())
                 .orderDate(entity.getOrderDate())
                 .remarks(resolveRemarks(entity))
+                .isDefect(entity.isDefect())
                 .build();
     }
 
@@ -39,6 +40,7 @@ public final class ReportMapper {
                 .paymentStatus(model.getPaymentStatus())
                 .orderDate(model.getOrderDate())
                 .remarks(model.getRemarks())
+                .isDefect(model.isDefect())
                 .build();
     }
 

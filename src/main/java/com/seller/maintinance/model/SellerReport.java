@@ -27,4 +27,5 @@ public class SellerReport {
     private PaymentStatus paymentStatus;
     private LocalDate orderDate;
     private String remarks;
+    private boolean isDefect;
 }

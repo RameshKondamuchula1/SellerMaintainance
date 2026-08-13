@@ -36,6 +36,9 @@ public class SellerReportSearchRequest {
 
     private PaymentStatus paymentStatus;
 
+    /** When non-null, filter orders by defect flag (true = defect products only). */
+    private Boolean isDefect;
+
     @Builder.Default
     private int page = 0;
 

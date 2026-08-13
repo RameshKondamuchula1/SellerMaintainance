@@ -18,9 +18,10 @@ public final class DateRangeValidator {
         if (toDate.isBefore(fromDate)) {
             throw new InvalidDateRangeException("toDate must be on or after fromDate");
         }
+        // Same-day ranges are valid (e.g. "last Monday" => fromDate == toDate).
         long daysBetween = ChronoUnit.DAYS.between(fromDate, toDate);
-        if (daysBetween < 1) {
-            throw new InvalidDateRangeException("Date range must span at least 1 day");
+        if (daysBetween < 0) {
+            throw new InvalidDateRangeException("Date range is invalid");
         }
     }
 

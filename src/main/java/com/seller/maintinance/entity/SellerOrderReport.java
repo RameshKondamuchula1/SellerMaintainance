@@ -65,6 +65,14 @@ public class SellerOrderReport {
     @Column(name = "return_reason", length = 500)
     private String returnReason;
 
+    /**
+     * True when the return/complaint is a product defect (damage, missing item, not working, etc.).
+     * False for non-defect reasons such as changed mind, duplicate, or wrong order placed.
+     */
+    @Column(name = "is_defect", nullable = false)
+    @Builder.Default
+    private boolean isDefect = false;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
